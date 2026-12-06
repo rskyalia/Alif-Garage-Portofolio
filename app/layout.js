@@ -139,6 +139,10 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
+        {/* Favicon */}
+        <link rel="icon" type="image/png" href="/icon/icon.png" />
+        <link rel="shortcut icon" type="image/png" href="/icon/icon.png" />
+        <link rel="apple-touch-icon" href="/icon/icon.png" />
         {/* Preconnect to Google Fonts CDN for faster font loading */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
