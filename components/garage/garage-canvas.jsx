@@ -212,17 +212,35 @@ export default function GarageCanvas({
         cb.current.onReady?.();
         
         // Load character after main scene is ready
+        console.log('[Character] Starting to load character from /models/character/alif.glb');
         AlifCharacter.load(
           scene,
           (group) => {
+            console.log('[Character] Character loaded successfully!', group);
             characterGroup = group;
             // Show character only on home page (index 0)
             if (pendingIndex === 0) {
+              console.log('[Character] Showing character on home page');
               AlifCharacter.show(group, false); // Show without animation initially
             }
           },
-          null,
-          (err) => console.warn("Character load failed:", err)
+          (progress) => {
+            console.log('[Character] Loading progress:', progress);
+          },
+          (err) => {
+            console.error('[Character] Failed to load:', err);
+            // Create fallback cube if model fails to load
+            const geometry = new THREE.BoxGeometry(0.5, 1, 0.5);
+            const material = new THREE.MeshStandardMaterial({ color: 0xff6600 });
+            const cube = new THREE.Mesh(geometry, material);
+            const group = new THREE.Group();
+            group.name = "alif-character-fallback";
+            group.position.set(1.2, 0, 1.5);
+            group.add(cube);
+            scene.add(group);
+            characterGroup = group;
+            console.log('[Character] Fallback cube created');
+          }
         );
       },
       (e) => {

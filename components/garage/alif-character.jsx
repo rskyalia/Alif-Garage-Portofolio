@@ -23,10 +23,12 @@ export const AlifCharacter = {
    * Load character model
    */
   load(scene, onLoad, onProgress, onError) {
+    console.log('[AlifCharacter] Starting load from /models/character/alif.glb');
     const loader = new GLTFLoader();
     loader.load(
       "/models/character/alif.glb",
       (gltf) => {
+        console.log('[AlifCharacter] GLTF loaded successfully', gltf);
         const group = new THREE.Group();
         group.name = "alif-character";
         // Posisi: kanan kamera (x positif), ground level, agak ke depan dari target
@@ -34,9 +36,12 @@ export const AlifCharacter = {
         group.scale.set(0.8, 0.8, 0.8);
         group.visible = false; // Hidden by default
         
+        console.log('[AlifCharacter] Group created at position:', group.position);
+        
         // Setup materials - fix black rendering issue
         gltf.scene.traverse((o) => {
           if (o.isMesh) {
+            console.log('[AlifCharacter] Found mesh:', o.name, o.material);
             o.castShadow = true;
             o.receiveShadow = true;
             
@@ -50,9 +55,11 @@ export const AlifCharacter = {
                 
                 // If material is too dark, adjust properties
                 if (m.color) {
+                  console.log('[AlifCharacter] Material color:', m.color);
                   // Keep original color but ensure it's not pure black
                   if (m.color.r === 0 && m.color.g === 0 && m.color.b === 0) {
                     m.color.setHex(0x808080); // Set to gray if black
+                    console.log('[AlifCharacter] Adjusted black material to gray');
                   }
                 }
                 
@@ -98,10 +105,20 @@ export const AlifCharacter = {
         scene.add(spotLight);
         scene.add(ambientLight);
         
+        console.log('[AlifCharacter] Character added to scene');
+        console.log('[AlifCharacter] Scene children count:', scene.children.length);
+        
         if (onLoad) onLoad(group);
       },
-      onProgress,
-      onError
+      (xhr) => {
+        const percent = xhr.total > 0 ? (xhr.loaded / xhr.total * 100) : 0;
+        console.log('[AlifCharacter] Loading:', percent.toFixed(2) + '%');
+        if (onProgress) onProgress(xhr);
+      },
+      (error) => {
+        console.error('[AlifCharacter] Load error:', error);
+        if (onError) onError(error);
+      }
     );
   },
 
@@ -109,9 +126,12 @@ export const AlifCharacter = {
    * Show character dengan animasi pop-up
    */
   show(group, animated = true) {
+    console.log('[AlifCharacter] show() called, animated:', animated, 'group:', group);
     if (!group) return;
     
     group.visible = true;
+    console.log('[AlifCharacter] Character visibility set to true, position:', group.position);
+    
     const spotLight = group.userData.spotLight;
     const ambientLight = group.userData.ambientLight;
     
@@ -129,6 +149,7 @@ export const AlifCharacter = {
           ease: "back.out(1.4)",
           onComplete: () => {
             group.userData.targetY = 0;
+            console.log('[AlifCharacter] Animation complete, final position:', group.position);
           }
         }
       );
@@ -158,6 +179,7 @@ export const AlifCharacter = {
       group.userData.targetY = 0;
       if (spotLight) spotLight.intensity = 1.2;
       if (ambientLight) ambientLight.intensity = 0.5;
+      console.log('[AlifCharacter] Character shown instantly at:', group.position);
     }
   },
 
