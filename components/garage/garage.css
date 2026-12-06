@@ -1,0 +1,326 @@
+/* ═════════════════════════════════════════════════════════════
+   Garage — antarmuka portofolio bertema garasi
+   Bahasa visual: outline hitam tebal + bayangan keras + kertas/kardus,
+   mengikuti gaya cel-shaded pada model 3D.
+   ═════════════════════════════════════════════════════════════ */
+
+.garage-root {
+  --ink:    #14110f;
+  --paper:  #f3efdf;
+  --note:   #ffee9e;
+  --orange: #f08a24;
+  --green:  #97ce4c;
+  --pin:    #c8423b;
+  --gp-margin: 32px;               /* harus sama dengan konstanta M di garage-experience.jsx */
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #1b1816;
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body:has(.garage-root) { overflow: hidden; }
+
+/* CSS global situs lama mewarnai h1–h3/p; di sini semuanya mewarisi warna tinta. */
+.garage-root :is(h1, h2, h3, p, li, span, strong, a, button) { color: inherit; }
+
+.garage-canvas { position: absolute; inset: 0; }
+
+/* Fallback bila WebGL tidak tersedia */
+.garage-root[data-failed] .garage-canvas {
+  background:
+    linear-gradient(#8b7878 0 55%, #bcc5b8 55% 100%);
+}
+
+.garage-root :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--green);
+}
+
+/* ───────────── Navbar ───────────── */
+.garage-nav {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px var(--gp-margin) 0;
+  pointer-events: none;
+}
+.garage-nav > * { pointer-events: auto; }
+.garage-nav ul {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.garage-nav__logo {
+  position: absolute;
+  left: var(--gp-margin);
+  font-family: var(--font-marker), cursive;
+  font-size: 1.7rem;
+  line-height: 1;
+  padding: .3rem .75rem .35rem;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px 6px 12px 7px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.garage-nav__logo span { color: var(--orange); }
+
+.garage-tab,
+.gp-btn {
+  font-family: var(--font-marker), cursive;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px 12px 7px 11px;
+  box-shadow: 3px 3px 0 var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease, background-color .14s ease;
+}
+.garage-tab {
+  display: block;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: .45rem .95rem .5rem;
+}
+.garage-tab:hover,
+.gp-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.garage-tab:active,
+.gp-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.garage-tab[aria-current="page"] {
+  background: var(--orange);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* ───────────── Tombol ───────────── */
+.gp-btn {
+  display: inline-block;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  padding: .55rem 1.05rem .6rem;
+  text-align: center;
+}
+.gp-btn--primary { background: var(--orange); }
+.gp-btn--block   { display: block; width: 100%; }
+
+/* ───────────── Panel konten ───────────── */
+.garage-main {
+  position: absolute;
+  inset: 84px var(--gp-margin) var(--gp-margin);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+  transition: opacity .3s ease, visibility 0s linear 0s;
+}
+.garage-main[data-side="right"] { justify-content: flex-end; }
+.garage-main[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+.garage-root:not([data-ready]) .garage-panel { opacity: 0; }
+.garage-root[data-ready] .garage-panel { animation: gp-in .7s .95s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes gp-in { from { opacity: 0; transform: translateY(24px); } }
+
+.garage-panel {
+  pointer-events: auto;
+  width: min(32rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.7rem 1.7rem 1.9rem;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 10px 18px 12px 16px;
+  box-shadow: 8px 8px 0 var(--ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+
+.gp-kicker {
+  display: flex; align-items: center; gap: .5rem;
+  margin: 0 0 .9rem;
+  font-size: .82rem; font-weight: 600;
+}
+.gp-dot {
+  width: .7rem; height: .7rem; border-radius: 50%;
+  background: var(--green); border: 2px solid var(--ink);
+}
+
+.gp-title {
+  margin: 0 0 .7rem;
+  font-family: var(--font-marker), cursive;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 2.6vw, 2.4rem);
+  line-height: 1.02;
+  letter-spacing: .005em;
+}
+.gp-title--xl { font-size: clamp(2.6rem, 4.4vw, 3.6rem); }
+.gp-title__sub { display: block; margin-top: .35rem; font-size: .5em; line-height: 1.15; }
+
+.gp-lead { margin: 0 0 1.1rem; font-size: .98rem; line-height: 1.6; max-width: 60ch; }
+.gp-meta { margin: -.4rem 0 1rem; font-size: .84rem; opacity: .75; }
+.gp-hint { margin: 1.1rem 0 0; font-size: .8rem; opacity: .7; }
+.gp-sub  { margin: 1.4rem 0 .4rem; font-family: var(--font-marker), cursive; font-weight: 400; font-size: 1.35rem; }
+.gp-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 .4rem; }
+
+/* Show — polaroid */
+.gp-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem .9rem;
+  list-style: none; margin: 1.3rem 0 0; padding: 0;
+}
+.gp-polaroid {
+  padding: 6px 6px 8px; background: #fff;
+  border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+}
+.gp-polaroid:nth-child(odd)  { transform: rotate(-1deg); }
+.gp-polaroid:nth-child(even) { transform: rotate(1.1deg); }
+.gp-polaroid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--ink); }
+.gp-polaroid__title {
+  margin: .5rem 0 0; font-size: .8rem; font-weight: 600; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.gp-polaroid__meta { margin: .1rem 0 0; font-size: .74rem; opacity: .7; }
+
+/* Projects */
+.gp-list { list-style: none; margin: 0; padding: 0; }
+.gp-project {
+  display: grid; grid-template-columns: 7.2rem 1fr; gap: .9rem;
+  padding: 1rem 0; border-top: 2.5px solid var(--ink);
+}
+.gp-project:first-child { border-top: 0; padding-top: .2rem; }
+.gp-project__img {
+  width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
+  border: 2px solid var(--ink); border-radius: 4px; background: #d8d3bf;
+}
+.gp-project__title { margin: 0; font-family: var(--font-marker), cursive; font-weight: 400; font-size: 1.22rem; line-height: 1.12; }
+.gp-project__meta  { margin: .2rem 0 .5rem; font-size: .78rem; opacity: .72; }
+.gp-tags { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; margin: 0 0 .55rem; padding: 0; }
+.gp-tags li { font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border: 1.5px solid var(--ink); border-radius: 99px; }
+
+.gp-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; }
+.gp-links a {
+  font-family: var(--font-marker), cursive; font-size: 1.08rem; color: var(--ink);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.gp-links a:hover { background: var(--orange); }
+
+/* About */
+.gp-stats { display: flex; gap: 1.6rem; list-style: none; margin: 0 0 1.4rem; padding: 0; }
+.gp-stats li { display: flex; flex-direction: column; }
+.gp-stats strong { font-family: var(--font-marker), cursive; font-weight: 400; font-size: 2.1rem; line-height: 1; }
+.gp-stats span { font-size: .78rem; opacity: .75; }
+.gp-notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem .9rem; }
+.gp-note {
+  position: relative; padding: 1rem .9rem .8rem; background: var(--note);
+  border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(var(--tilt, 0deg));
+}
+.gp-note::before {
+  content: ""; position: absolute; top: -7px; left: 50%; width: 11px; height: 11px;
+  margin-left: -5px; background: var(--pin); border: 2px solid var(--ink); border-radius: 50%;
+}
+.gp-note h3 { margin: 0 0 .25rem; font-family: var(--font-marker), cursive; font-weight: 400; font-size: 1.12rem; line-height: 1.1; }
+.gp-note p  { margin: 0; font-size: .8rem; line-height: 1.45; }
+
+/* Resume */
+.gp-timeline { list-style: none; margin: 0; padding: 0; }
+.gp-timeline li { margin: 0 0 .75rem; padding-left: .85rem; border-left: 3px solid var(--ink); }
+.gp-timeline__what  { margin: 0; font-size: .92rem; font-weight: 700; line-height: 1.3; }
+.gp-timeline__where { margin: .1rem 0 0; font-size: .8rem; opacity: .75; }
+
+/* ───────────── Dock (keterangan lokasi + tombol intip) ───────────── */
+.garage-dock {
+  position: absolute; z-index: 15;
+  left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: .8rem;
+  pointer-events: none;
+}
+.garage-dock > * { pointer-events: auto; }
+@media (min-width: 768px) {
+  .garage-dock[data-side="right"] { left: auto; right: var(--gp-margin); transform: none; }
+  .garage-dock[data-side="left"]  { left: var(--gp-margin); transform: none; }
+}
+.garage-spot {
+  margin: 0; font-family: var(--font-marker), cursive; font-size: 1.1rem; line-height: 1;
+  padding: .4rem .8rem .45rem; background: var(--note);
+  border: 2.5px solid var(--ink); border-radius: 6px 10px 6px 9px; box-shadow: 3px 3px 0 var(--ink);
+}
+.garage-dock .gp-btn { font-size: 1.05rem; padding: .4rem .85rem .45rem; }
+
+/* ───────────── Dialog trailer ───────────── */
+.gp-dialog { padding: 0; border: 3px solid var(--ink); background: var(--paper); width: min(960px, 92vw); max-height: 90dvh; box-shadow: 8px 8px 0 var(--ink); }
+.gp-dialog::backdrop { background: rgba(20, 17, 15, .78); }
+.gp-dialog__box { position: relative; }
+.gp-dialog video { display: block; width: 100%; max-height: 82dvh; background: #000; }
+.gp-dialog__close { position: absolute; top: .6rem; right: .6rem; z-index: 2; font-size: 1rem; padding: .35rem .7rem; }
+
+/* ───────────── Loading: pintu garasi ───────────── */
+.garage-door {
+  position: absolute; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  background:
+    repeating-linear-gradient(to bottom, #b9a58f 0 calc(20% - 4px), var(--ink) calc(20% - 4px) 20%);
+  transition: transform 1.2s cubic-bezier(.75, 0, .25, 1) .15s, visibility 0s linear 1.4s;
+}
+.garage-door[data-open] { transform: translateY(-101%); visibility: hidden; }
+.garage-door__label {
+  display: flex; flex-direction: column; align-items: center; gap: .6rem;
+  padding: 1.1rem 1.6rem 1.2rem; min-width: min(20rem, 80vw);
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 10px 16px 12px 14px;
+  box-shadow: 6px 6px 0 var(--ink);
+  transition: opacity .25s ease;
+}
+.garage-door[data-open] .garage-door__label { opacity: 0; }
+.garage-door__title { font-family: var(--font-marker), cursive; font-size: 1.6rem; line-height: 1; }
+.garage-door__bar { width: 100%; height: 14px; border: 2.5px solid var(--ink); border-radius: 99px; overflow: hidden; background: #fff; }
+.garage-door__bar i { display: block; height: 100%; background: var(--green); transform-origin: left; transition: transform .2s linear; }
+.garage-door__pct { font-size: .8rem; font-weight: 600; }
+
+.garage-note-fallback {
+  position: absolute; z-index: 5; inset: auto 0 5rem 0; margin: 0 auto; width: max-content; max-width: 90vw;
+  padding: .5rem .9rem; background: var(--note); border: 2.5px solid var(--ink); font-size: .85rem;
+}
+
+/* ───────────── Mobile: kartu jadi bottom-sheet ───────────── */
+@media (max-width: 767px) {
+  .garage-root { --gp-margin: 12px; }
+  .garage-nav { padding-top: 12px; }
+  .garage-nav ul { gap: 6px; }
+  .garage-nav__logo { display: none; }
+  .garage-tab { font-size: 1.02rem; padding: .4rem .55rem .45rem; }
+
+  .garage-main {
+    inset: auto var(--gp-margin) var(--gp-margin) var(--gp-margin);
+    height: 46dvh;
+    align-items: stretch;
+    justify-content: stretch !important;
+  }
+  .garage-panel { width: 100%; padding: 1.2rem 1.1rem 1.4rem; box-shadow: 5px 5px 0 var(--ink); }
+  .gp-title--xl { font-size: 2.5rem; }
+  .gp-project { grid-template-columns: 5.6rem 1fr; gap: .7rem; }
+
+  .garage-dock { top: 58px; bottom: auto; left: var(--gp-margin); right: var(--gp-margin); transform: none; justify-content: space-between; }
+  .garage-spot { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garage-root *, .garage-root *::before, .garage-root *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+  }
+}

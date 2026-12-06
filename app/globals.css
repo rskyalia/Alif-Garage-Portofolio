@@ -1,0 +1,1273 @@
+@import "tailwindcss";
+
+/* ============================================================
+   DESIGN SYSTEM — Muhammad Alif Sya'bani Portfolio
+   Concept: Cinematic Glassmorphism × Minimalist Editorial
+   ============================================================ */
+
+@theme {
+
+  /* ----------------------------------------------------------
+     COLOR PALETTE
+     Inspired by: deep coastal dusk — navy water, mint mist,
+     sky aperture — evoking a panoramic window into nature.
+  ---------------------------------------------------------- */
+
+  /* Core canvas */
+  --color-canvas:         #101D25;   /* Deep Navy — primary background */
+  --color-canvas-mid:     #18343A;   /* Dark Teal — elevated surfaces */
+  --color-canvas-high:    #1E3D45;   /* Slightly lifted surface */
+  --color-navy:           #0B151D;   /* Deep Navy — darkest base */
+  --color-ambient:        #23515A;   /* Ambient Teal — mid lighting */
+
+
+  /* Typography */
+  --color-ink:            #F5F7F5;   /* Off White — primary text */
+  --color-ink-muted:      #AAB8BB;   /* Muted Gray — secondary text */
+  --color-ink-subtle:     #6B8A90;   /* Faint — tertiary / disabled */
+
+  /* Accent palette */
+  --color-mint:           #B8D8C7;   /* Soft Mint — primary accent */
+  --color-mint-light:     #D1EAD9;   /* Brighter mint for hover */
+  --color-mint-dim:       #7ABAAA;   /* Deeper mint for active */
+  --color-sky:            #A8D9ED;   /* Sky Blue — secondary accent */
+  --color-sky-light:      #C4E8F5;   /* Lighter sky for highlights */
+
+  /* Functional */
+  --color-border:         rgba(168, 217, 237, 0.12);  /* Sky Blue tint */
+  --color-border-soft:    rgba(184, 216, 199, 0.08);  /* Mint tint */
+  --color-border-hover:   rgba(168, 217, 237, 0.28);  /* Hover border */
+
+  /* Glass layers */
+  --color-glass-10:       rgba(24, 52, 58, 0.10);
+  --color-glass-20:       rgba(24, 52, 58, 0.20);
+  --color-glass-40:       rgba(16, 29, 37, 0.40);
+  --color-glass-60:       rgba(16, 29, 37, 0.60);
+  --color-glass-80:       rgba(16, 29, 37, 0.80);
+
+  /* Overlay tints */
+  --color-mint-glass:     rgba(184, 216, 199, 0.07);
+  --color-sky-glass:      rgba(168, 217, 237, 0.07);
+
+  /* ----------------------------------------------------------
+     TYPOGRAPHY SCALE
+     Display  → Bergant    — editorial headlines
+     Body     → Inter      — readable prose
+     Mono     → JetBrains  — technical labels
+  ---------------------------------------------------------- */
+
+  --font-display:  var(--font-display, Georgia, serif);
+  --font-sans:     var(--font-sans, system-ui, sans-serif);
+  --font-mono:     var(--font-mono, monospace);
+  --font-serif:    var(--font-serif, Georgia, serif);
+  /* Brand font — hanya untuk logo/icon Alif. */
+  --font-brand:    var(--font-brand, Georgia, serif);
+
+  /* Fluid type scale — clamp(min, preferred, max) */
+  --text-xs:    0.75rem;       /* 12px */
+  --text-sm:    0.875rem;      /* 14px */
+  --text-base:  1rem;          /* 16px */
+  --text-md:    1.125rem;      /* 18px */
+  --text-lg:    1.25rem;       /* 20px */
+  --text-xl:    1.5rem;        /* 24px */
+  --text-2xl:   2rem;          /* 32px */
+  --text-3xl:   clamp(2rem,    4vw,  2.75rem);   /* 32–44px */
+  --text-4xl:   clamp(2.5rem,  5vw,  3.5rem);    /* 40–56px */
+  --text-5xl:   clamp(3rem,    6vw,  5rem);       /* 48–80px */
+  --text-hero:  clamp(3.5rem,  8vw,  7rem);       /* 56–112px */
+
+  /* Line heights */
+  --leading-tight:   1.1;
+  --leading-snug:    1.25;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+  --leading-loose:   1.8;
+
+  /* Letter spacing */
+  --tracking-tight:   -0.03em;
+  --tracking-snug:    -0.02em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.05em;
+  --tracking-widest:  0.15em;
+
+  /* ----------------------------------------------------------
+     SPACING SYSTEM — 4px base unit
+  ---------------------------------------------------------- */
+
+  --space-1:   0.25rem;   /*  4px */
+  --space-2:   0.5rem;    /*  8px */
+  --space-3:   0.75rem;   /* 12px */
+  --space-4:   1rem;      /* 16px */
+  --space-5:   1.25rem;   /* 20px */
+  --space-6:   1.5rem;    /* 24px */
+  --space-8:   2rem;      /* 32px */
+  --space-10:  2.5rem;    /* 40px */
+  --space-12:  3rem;      /* 48px */
+  --space-16:  4rem;      /* 64px */
+  --space-20:  5rem;      /* 80px */
+  --space-24:  6rem;      /* 96px */
+  --space-32:  8rem;      /* 128px */
+
+  /* Responsive section padding */
+  --section-y:  clamp(5rem, 10vw, 8rem);
+
+  /* Container max-width */
+  --container-max:   1280px;
+  --container-pad:   clamp(1.25rem, 5vw, 3rem);
+
+  /* ----------------------------------------------------------
+     BORDER RADIUS
+  ---------------------------------------------------------- */
+
+  --radius-xs:   0.25rem;    /*  4px */
+  --radius-sm:   0.5rem;     /*  8px */
+  --radius-md:   0.75rem;    /* 12px */
+  --radius-lg:   1rem;       /* 16px */
+  --radius-xl:   1.5rem;     /* 24px */
+  --radius-2xl:  2rem;       /* 32px */
+  --radius-3xl:  3rem;       /* 48px */
+  --radius-pill: 9999px;
+  /* Panoramic frame — the "window" motif */
+  --radius-frame: clamp(1.5rem, 3vw, 3rem);
+
+  /* ----------------------------------------------------------
+     SHADOWS & DEPTH
+  ---------------------------------------------------------- */
+
+  --shadow-xs:   0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md:   0 8px 24px rgba(0, 0, 0, 0.35),
+                 0 2px 6px rgba(0, 0, 0, 0.2);
+  --shadow-lg:   0 20px 48px rgba(0, 0, 0, 0.45),
+                 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-xl:   0 32px 64px rgba(0, 0, 0, 0.5),
+                 0 8px 24px rgba(0, 0, 0, 0.3);
+
+  /* Glow — accent tinted shadows */
+  --shadow-mint: 0 0 24px rgba(184, 216, 199, 0.15),
+                 0 0 48px rgba(184, 216, 199, 0.08);
+  --shadow-sky:  0 0 24px rgba(168, 217, 237, 0.15),
+                 0 0 48px rgba(168, 217, 237, 0.08);
+
+  /* ----------------------------------------------------------
+     MOTION & EASING
+  ---------------------------------------------------------- */
+
+  --ease-smooth:  cubic-bezier(0.16, 1, 0.3, 1);     /* Expo out */
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1); /* Spring overshoot */
+  --ease-cin:     cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Cinematic */
+  --ease-in:      cubic-bezier(0.4, 0, 1, 1);
+  --ease-out:     cubic-bezier(0, 0, 0.2, 1);
+
+  --duration-fast:   150ms;
+  --duration-base:   300ms;
+  --duration-slow:   500ms;
+  --duration-slower: 800ms;
+
+  /* ----------------------------------------------------------
+     BLUR LEVELS (for glassmorphism)
+  ---------------------------------------------------------- */
+
+  --blur-xs:   4px;
+  --blur-sm:   8px;
+  --blur-md:   16px;
+  --blur-lg:   24px;
+  --blur-xl:   40px;
+  --blur-2xl:  64px;
+
+  /* ----------------------------------------------------------
+     BREAKPOINTS (custom)
+  ---------------------------------------------------------- */
+
+  --breakpoint-xs:  475px;
+  --breakpoint-sm:  640px;
+  --breakpoint-md:  768px;
+  --breakpoint-lg:  1024px;
+  --breakpoint-xl:  1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    line-height: var(--leading-relaxed);
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  /* ── Selection ── */
+  ::selection {
+    background-color: rgba(184, 216, 199, 0.25);
+    color: var(--color-ink);
+  }
+
+  /* ── Focus ring ── */
+  :focus-visible {
+    outline: 1.5px solid var(--color-sky);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* ── Scroll anchor offset (accommodates fixed liquid glass navbar) ── */
+  [id] {
+    scroll-margin-top: clamp(6.5rem, 9vw, 8rem);
+  }
+
+  /* ── Headings — display font ── */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-snug);
+    color: var(--color-ink);
+  }
+
+  h1 { font-size: var(--text-hero); }
+  h2 { font-size: var(--text-4xl); }
+  h3 { font-size: var(--text-3xl); }
+  h4 { font-size: var(--text-xl); }
+  h5 { font-size: var(--text-lg); }
+  h6 { font-size: var(--text-base); }
+
+  /* ── Body text ── */
+  p {
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+    color: var(--color-ink-muted);
+  }
+
+  /* ── Links ── */
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--duration-base) var(--ease-smooth);
+  }
+
+  /* ── Images ── */
+  img, video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* ── Buttons reset ── */
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  /* ── Reduced motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ============================================================
+   TYPOGRAPHY UTILITIES
+   ============================================================ */
+
+@layer utilities {
+
+  /* Display headings — Bergant */
+  .type-hero {
+    font-family: var(--font-display);
+    font-size: var(--text-hero);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    font-weight: 700;
+  }
+
+  .type-display {
+    font-family: var(--font-display);
+    font-size: var(--text-5xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-snug);
+    font-weight: 700;
+  }
+
+  .type-heading-1 {
+    font-family: var(--font-display);
+    font-size: var(--text-4xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-snug);
+    font-weight: 600;
+  }
+
+  .type-heading-2 {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-snug);
+    font-weight: 600;
+  }
+
+  .type-heading-3 {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-snug);
+    font-weight: 500;
+  }
+
+  /* Body — Inter */
+  .type-body-lg {
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: var(--leading-relaxed);
+    color: var(--color-ink-muted);
+  }
+
+  .type-body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+    color: var(--color-ink-muted);
+  }
+
+  .type-body-sm {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-ink-muted);
+  }
+
+  /* Labels — Inter uppercase */
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-mint);
+  }
+
+  /* Technical — JetBrains Mono */
+  .type-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: 0.02em;
+    color: var(--color-sky);
+  }
+
+  .type-mono-sm {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.03em;
+    color: var(--color-ink-muted);
+  }
+
+  /* Gradient text — make them more vivid with stronger contrast */
+  .text-gradient-mint {
+    background: linear-gradient(
+      120deg,
+      #E8F5EE 0%,
+      var(--color-mint) 35%,
+      var(--color-sky) 70%,
+      #C4E8F5 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    /* Force repaint on some browsers */
+    display: inline-block;
+  }
+
+  .text-gradient-sky {
+    background: linear-gradient(
+      120deg,
+      var(--color-sky-light) 0%,
+      var(--color-sky) 40%,
+      var(--color-mint) 80%,
+      #E8F5EE 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+  }
+}
+
+/* ============================================================
+   GLASSMORPHISM SYSTEM
+   ============================================================ */
+
+@layer utilities {
+
+  /* ── Base glass — the foundational panel ── */
+  .glass {
+    background: var(--color-glass-20);
+    backdrop-filter: blur(var(--blur-md));
+    -webkit-backdrop-filter: blur(var(--blur-md));
+    border: 1px solid var(--color-border);
+  }
+
+  /* ── Glass variants ── */
+  .glass-subtle {
+    background: var(--color-glass-10);
+    backdrop-filter: blur(var(--blur-sm));
+    -webkit-backdrop-filter: blur(var(--blur-sm));
+    border: 1px solid var(--color-border-soft);
+  }
+
+  .glass-mid {
+    background: var(--color-glass-40);
+    backdrop-filter: blur(var(--blur-lg));
+    -webkit-backdrop-filter: blur(var(--blur-lg));
+    border: 1px solid var(--color-border);
+  }
+
+  .glass-heavy {
+    background: var(--color-glass-60);
+    backdrop-filter: blur(var(--blur-xl));
+    -webkit-backdrop-filter: blur(var(--blur-xl));
+    border: 1px solid var(--color-border);
+  }
+
+  .glass-opaque {
+    background: var(--color-glass-80);
+    backdrop-filter: blur(var(--blur-2xl));
+    -webkit-backdrop-filter: blur(var(--blur-2xl));
+    border: 1px solid var(--color-border);
+  }
+
+  /* ── Tinted glass — mint / sky ── */
+  .glass-mint {
+    background: var(--color-mint-glass);
+    backdrop-filter: blur(var(--blur-md));
+    -webkit-backdrop-filter: blur(var(--blur-md));
+    border: 1px solid rgba(184, 216, 199, 0.15);
+  }
+
+  .glass-sky {
+    background: var(--color-sky-glass);
+    backdrop-filter: blur(var(--blur-md));
+    -webkit-backdrop-filter: blur(var(--blur-md));
+    border: 1px solid rgba(168, 217, 237, 0.15);
+  }
+
+  /* ── Panoramic frame — the "window" motif ── */
+  /*
+     Rounded rectangular frame with cinematic aspect ratio.
+     Use to wrap hero images, project thumbnails, backgrounds.
+  */
+  .frame-panoramic {
+    border-radius: var(--radius-frame);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .frame-panoramic-sm {
+    border-radius: calc(var(--radius-frame) * 0.65);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Inset border highlight (top-left rim light) ── */
+  .glass-rim {
+    box-shadow:
+      inset 0 1px 0 rgba(245, 247, 245, 0.08),
+      inset 1px 0 0 rgba(245, 247, 245, 0.04);
+  }
+
+  /* ── Hover glow ── */
+  .hover-glow-mint:hover {
+    box-shadow: var(--shadow-mint);
+  }
+
+  .hover-glow-sky:hover {
+    box-shadow: var(--shadow-sky);
+  }
+
+  /* ── Noise texture overlay — cinematic grain ── */
+  .noise {
+    position: relative;
+  }
+
+  .noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+}
+
+/* ============================================================
+   LIQUID GLASS NAVBAR — iOS 26 inspired
+   Floating pill navbar: translucent glass, layered depth, soft
+   rim light, ambient moving sheen and pointer-follow glow.
+   Scoped names (liquid-glass, lg-nav-*, liquid-glass-panel) —
+   no collisions with existing utilities.
+   ============================================================ */
+
+@layer utilities {
+
+  /* ── Base liquid-glass surface (darker liquid glass for optimal legibility) ──
+     Darker liquid glass surface providing crisp contrast against bright sky/video
+     while preserving the luminous, premium iOS-inspired glassy rim and refraction. */
+  .liquid-glass {
+    position: relative;
+    background: rgba(10, 22, 30, 0.76);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 12px 40px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),   /* top rim highlight */
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06);  /* bottom edge */
+    transition:
+      background 0.4s var(--ease-smooth),
+      backdrop-filter 0.4s var(--ease-smooth),
+      -webkit-backdrop-filter 0.4s var(--ease-smooth),
+      border-color 0.4s var(--ease-smooth),
+      box-shadow 0.4s var(--ease-smooth),
+      transform 0.4s var(--ease-smooth);
+  }
+
+  /* ── Scrolled state — slightly denser glass, stronger ambient shadow ── */
+  .liquid-glass.is-scrolled {
+    background: rgba(8, 18, 25, 0.88);
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow:
+      0 16px 48px rgba(0, 0, 0, 0.35),
+      0 2px 8px rgba(0, 0, 0, 0.20),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* ── Fallback: backdrop-filter unsupported → opaque, readable ── */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .liquid-glass {
+      background: rgba(10, 22, 30, 0.94);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .liquid-glass.is-scrolled {
+      background: rgba(8, 18, 25, 0.98);
+    }
+  }
+
+  /* ── Moving sheen — soft light sweep across the glass ── */
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.00) 38%,
+      rgba(255, 255, 255, 0.12) 50%,
+      rgba(255, 255, 255, 0.00) 62%,
+      transparent 100%
+    );
+    background-size: 220% 100%;
+    background-position: 160% 0;
+    opacity: 0.7;
+    animation: lg-sheen 9s linear infinite;
+  }
+
+  @keyframes lg-sheen {
+    0%   { background-position: 160% 0; }
+    100% { background-position: -60% 0; }
+  }
+
+  /* ── Pointer-follow glow — radial highlight tracks the cursor ──
+     Position driven by --lg-mx / --lg-my set from JS (pointer). */
+  .liquid-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(
+      140px circle at var(--lg-mx, 50%) var(--lg-my, 40%),
+      rgba(255, 255, 255, 0.12),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-smooth);
+  }
+  .liquid-glass:hover::after { opacity: 1; }
+
+  /* ── Desktop nav links ── */
+  .lg-nav-link {
+    position: relative;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.95rem;
+    border-radius: 9999px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.88);
+    transition: color 0.25s var(--ease-smooth), background-color 0.25s var(--ease-smooth);
+  }
+  .lg-nav-link:hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+  .lg-nav-link.is-active {
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  /* ── Active indicator — translucent mint glass pill with subtle inner border ── */
+  .lg-nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, rgba(184, 216, 199, 0.22) 0%, rgba(168, 217, 237, 0.16) 100%);
+    border: 1px solid rgba(184, 216, 199, 0.32);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 2px 8px rgba(0, 0, 0, 0.20);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, width;
+  }
+
+  /* ── Mobile panel liquid glass (bottom sheet) ── */
+  .liquid-glass-panel {
+    position: relative;
+    background: rgba(10, 22, 30, 0.92);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.20),
+      0 -12px 48px rgba(0, 0, 0, 0.40);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .liquid-glass-panel {
+      background: rgba(10, 22, 30, 0.98);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  /* ── Reduced motion: stop the sheen & glow fade ──
+     (Global reduced-motion rule already neutralises transitions.) */
+  @media (prefers-reduced-motion: reduce) {
+    .liquid-glass::before {
+      animation: none;
+      opacity: 0;
+    }
+    .liquid-glass::after { transition: none; }
+  }
+}
+
+/* ============================================================
+   CONTAINER & LAYOUT
+   ============================================================ */
+
+@layer utilities {
+
+  /* ── Main container ── */
+  .container-main {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+
+  /* ── Narrow container for text-heavy sections ── */
+  .container-narrow {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+
+  /* ── Wide container — hero, full-bleed sections ── */
+  .container-wide {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+
+  /* ── Section vertical padding ── */
+  .section-pad {
+    padding-block: var(--section-y);
+  }
+
+  /* ── Section inner offset ── */
+  .section-gap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  /* ── Grid systems ── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 768px) {
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (min-width: 1024px) {
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+}
+
+/* ============================================================
+   INTERACTIVE STATES — Hover / Focus / Active
+   ============================================================ */
+
+@layer utilities {
+
+  /* ── Link underline slide ── */
+  .link-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--color-mint);
+    transition: width var(--duration-base) var(--ease-smooth);
+  }
+
+  .link-underline:hover::after {
+    width: 100%;
+  }
+
+  /* ── Scale on hover ── */
+  .hover-lift {
+    transition:
+      transform var(--duration-base) var(--ease-smooth),
+      box-shadow var(--duration-base) var(--ease-smooth);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ── Press / active scale ── */
+  /* Note: transition is intentionally NOT set here — the calling
+     component owns the transition. We only add the active state. */
+  .hover-press:active {
+    transform: scale(0.97);
+  }
+
+  /* ── Border illuminate on hover ── */
+  .hover-border {
+    border-color: var(--color-border);
+    transition: border-color var(--duration-base) var(--ease-smooth);
+  }
+
+  .hover-border:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  /* ── Icon arrow nudge ── */
+  .hover-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .hover-arrow svg,
+  .hover-arrow .arrow-icon {
+    transition: transform var(--duration-base) var(--ease-smooth);
+  }
+
+  .hover-arrow:hover svg,
+  .hover-arrow:hover .arrow-icon {
+    transform: translateX(4px);
+  }
+}
+
+/* ============================================================
+   BACKGROUND UTILITIES
+   ============================================================ */
+
+@layer utilities {
+
+  /* ── Gradient backgrounds ── */
+  .bg-gradient-canvas {
+    background:
+      radial-gradient(
+        ellipse 70% 50% at 60% 20%,
+        rgba(168, 217, 237, 0.09) 0%,
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse 50% 40% at 20% 70%,
+        rgba(184, 216, 199, 0.07) 0%,
+        transparent 50%
+      ),
+      var(--color-canvas);
+  }
+
+  .bg-gradient-section {
+    background: linear-gradient(
+      180deg,
+      var(--color-canvas) 0%,
+      var(--color-canvas-mid) 50%,
+      var(--color-canvas) 100%
+    );
+  }
+
+  /* ── Atmospheric edge vignette ── */
+  .vignette {
+    position: relative;
+  }
+
+  .vignette::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 50%,
+      rgba(16, 29, 37, 0.5) 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Divider line ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-border) 30%,
+      var(--color-border) 70%,
+      transparent
+    );
+    border: none;
+  }
+
+  .divider-vertical {
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-border) 30%,
+      var(--color-border) 70%,
+      transparent
+    );
+  }
+
+  /* ── Dot grid background ── */
+  .bg-dot-grid {
+    background-image: radial-gradient(
+      circle,
+      rgba(168, 217, 237, 0.08) 1px,
+      transparent 1px
+    );
+    background-size: 32px 32px;
+  }
+
+  /* ── Scrollbar ── */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Custom thin scrollbar */
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-canvas-high) transparent;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-canvas-high);
+    border-radius: var(--radius-pill);
+  }
+}
+
+/* ============================================================
+   TAILWIND V4 — THEME EXTENSIONS
+   Extend built-in Tailwind utilities agar class-based
+   shorthand tetap bekerja (font-display, rounded-frame, dll)
+   ============================================================ */
+
+@theme {
+  /* ── Font family utilities ── */
+  --font-family-display: var(--font-display);
+  --font-family-sans:    var(--font-sans);
+  --font-family-mono:    var(--font-mono);
+
+  /* ── Border radius extensions ── */
+  --radius-frame: clamp(1.5rem, 3vw, 3rem);
+
+  /* ── Custom shadow names ── */
+  --shadow-mint-glow: 0 0 24px rgba(184, 216, 199, 0.18), 0 0 48px rgba(184, 216, 199, 0.08);
+  --shadow-sky-glow:  0 0 24px rgba(168, 217, 237, 0.18), 0 0 48px rgba(168, 217, 237, 0.08);
+
+  /* ── Animation custom easing ── */
+  --ease-smooth:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-cin:     cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ── Tailwind v4: utility class aliases ── */
+/* Karena v4 tidak baca tailwind.config.js theme.extend,
+   kita daftarkan custom utilities yang sering dipakai sebagai @utility */
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility font-brand {
+  font-family: var(--font-brand);
+}
+
+@utility font-sans {
+  font-family: var(--font-sans);
+}
+
+@utility font-serif {
+  font-family: var(--font-serif);
+}
+
+@utility font-mono {
+  font-family: var(--font-mono);
+}
+
+@utility rounded-frame {
+  border-radius: var(--radius-frame);
+}
+
+@utility rounded-pill {
+  border-radius: 9999px;
+}
+
+@utility ease-smooth {
+  transition-timing-function: var(--ease-smooth);
+}
+
+@utility ease-spring {
+  transition-timing-function: var(--ease-spring);
+}
+
+@utility shadow-mint {
+  box-shadow: var(--shadow-mint-glow);
+}
+
+@utility shadow-sky {
+  box-shadow: var(--shadow-sky-glow);
+}
+
+/* Active scale utility */
+@utility active-scale {
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ============================================================
+   AUDIT ADDITIONS — Responsive, Accessibility & Performance
+   ============================================================ */
+
+/* ── Screen reader only utility ── */
+@layer utilities {
+  .sr-only {
+    position:   absolute;
+    width:      1px;
+    height:     1px;
+    padding:    0;
+    margin:     -1px;
+    overflow:   hidden;
+    clip:       rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .not-sr-only {
+    position:   static;
+    width:      auto;
+    height:     auto;
+    padding:    0;
+    margin:     0;
+    overflow:   visible;
+    clip:       auto;
+    white-space: normal;
+  }
+
+  .focus\:not-sr-only:focus {
+    position:   fixed;
+    width:      auto;
+    height:     auto;
+    padding:    0.5rem 1rem;
+    margin:     0;
+    overflow:   visible;
+    clip:       auto;
+    white-space: normal;
+  }
+}
+
+/* ── Responsive text utilities — clamp-based ── */
+@layer utilities {
+  /* Ensure images never cause layout shift */
+  img, video {
+    max-width: 100%;
+    height:    auto;
+    display:   block;
+  }
+
+  /* Minimum touch target — WCAG 2.5.5 (44×44px) */
+  .touch-target {
+    min-width:  44px;
+    min-height: 44px;
+    display:    inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ── Print styles ── */
+@media print {
+  .fixed,
+  .sticky,
+  [data-gsap],
+  #scroll-progress {
+    display: none !important;
+  }
+}
+
+/* ── High contrast mode support ── */
+@media (forced-colors: active) {
+  .glass,
+  .glass-mid,
+  .glass-heavy,
+  .glass-subtle {
+    background:  ButtonFace;
+    border:      1px solid ButtonText;
+    backdrop-filter: none;
+  }
+
+  .text-gradient-mint,
+  .text-gradient-sky {
+    -webkit-text-fill-color: unset;
+    color: HighlightText;
+  }
+}
+
+/* ── Responsive overrides: 375px (small mobile) ── */
+@media (max-width: 390px) {
+  .container-main {
+    padding-inline: 1rem;
+  }
+
+  /* Hero text: prevent overflow on very small screens */
+  h1 {
+    font-size: clamp(1.9rem, 8vw, 3rem) !important;
+  }
+}
+
+/* ── Responsive overrides: 430px (large mobile) ── */
+@media (max-width: 480px) {
+  /* Cards in grid: full width on small mobile */
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Project cards: ensure content doesn't overflow */
+  .project-card {
+    grid-column: span 1 !important;
+  }
+
+  /* Timeline items: remove left offset */
+  .timeline-item {
+    padding-left: 3.5rem;
+  }
+}
+
+/* ── Tablet (768px) ── */
+@media (max-width: 768px) {
+  /* About section image: constrain height on mobile */
+  .about-image-frame {
+    max-height: 420px;
+  }
+
+  /* Section headings: tighter on mobile */
+  .sh-heading {
+    font-size: clamp(1.75rem, 6vw, 2.5rem) !important;
+  }
+}
+
+/* ── Smooth scroll: disable native smooth scroll when Lenis is active ── */
+html {
+  scroll-behavior: auto !important; /* Lenis handles this */
+}
+
+/* ── Prevent text size adjustment on iOS ── */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust:         100%;
+}
+
+/* ── Improved focus styles for keyboard users ── */
+@layer base {
+  :focus-visible {
+    outline:        2px solid var(--color-sky);
+    outline-offset: 3px;
+    border-radius:  var(--radius-sm);
+  }
+
+  /* Interactive elements minimum size */
+  button,
+  a,
+  [role="button"],
+  [tabindex="0"] {
+    min-height: 44px;
+  }
+}
+
+/* ── Prevent FOUC on opacity-0 elements ── */
+@layer base {
+  /* Elements that GSAP animates from opacity:0 should be hidden on SSR too */
+  .gsap-hidden {
+    visibility: hidden;
+  }
+
+  .gsap-visible {
+    visibility: visible;
+  }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width:  6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background:    rgba(184,216,199,0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(184,216,199,0.4);
+}
+
+/* ============================================================
+   IMMERSIVE BACKGROUND SYSTEM — ambient base & motion
+   ============================================================ */
+
+/* Base page atmosphere — applied to <body>. A continuous deep-navy → canvas
+   gradient with subtle teal/sky ambient lighting that shows through
+   transparent sections and at page edges. */
+.atmospheric-base {
+  background-color: var(--color-navy);
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% -5%, rgba(35, 81, 90, 0.30) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 100% 105%, rgba(16, 52, 58, 0.26) 0%, transparent 52%),
+    radial-gradient(ellipse 60% 50% at 0% 80%, rgba(35, 81, 90, 0.18) 0%, transparent 50%),
+    linear-gradient(180deg, var(--color-navy) 0%, var(--color-canvas) 20%, var(--color-canvas) 80%, var(--color-navy) 100%);
+}
+
+/* Radial fade mask — softens decorative grids/patterns toward the edges so
+   they never read as a harsh full-bleed grid behind content. */
+.bg-fade-mask {
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 25%, transparent 78%);
+  mask-image:         radial-gradient(ellipse 80% 70% at 50% 45%, #000 25%, transparent 78%);
+}
+
+/* ── Ambient motion keyframes ── (transform-only → cheap, composited) */
+@keyframes orb-float    { 0%, 100% { transform: translateY(0); }            50% { transform: translateY(-18px); } }
+@keyframes orb-drift    { 0%       { transform: translate(0, 0); }          50% { transform: translate(14px, -12px); } 100% { transform: translate(0, 0); } }
+@keyframes spin-slow    { to       { transform: rotate(360deg); } }
+@keyframes pulse-soft   { 0%, 100% { opacity: 0.45; }                       50% { opacity: 0.8; } }
+@keyframes aurora-shift { 0%, 100% { transform: translate3d(-3%, 0, 0) scale(1); } 50% { transform: translate3d(3%, 0, 0) scale(1.05); } }
+
+.anim-float  { animation: orb-float    9s  ease-in-out infinite; }
+.anim-drift  { animation: orb-drift    15s ease-in-out infinite; }
+.anim-spin   { animation: spin-slow    70s linear        infinite; }
+.anim-pulse  { animation: pulse-soft   7s  ease-in-out infinite; }
+.anim-aurora { animation: aurora-shift  20s ease-in-out infinite; }
+
+/* Mobile: freeze decorative motion to save battery / avoid jank.
+   (Content readability & hierarchy are unaffected; elements stay visible.) */
+@media (max-width: 768px) {
+  .anim-float, .anim-drift, .anim-aurora, .anim-spin {
+    animation-duration: 0.001ms;
+    animation-iteration-count: 1;
+  }
+}
