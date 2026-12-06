@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { gsap } from "@/animations/gsap-config";
 import { GARAGE_MODEL_URL } from "@/data/garage-scenes";
+import { AlifCharacter } from "./alif-character";
 
 /** Ukuran file garage.glb — dipakai bila server tidak mengirim Content-Length. */
 const EXPECTED_BYTES = 3172108;
@@ -87,6 +88,7 @@ export default function GarageCanvas({
     let disposed = false;
     let ready = false;
     let pendingIndex = 0;
+    let characterGroup = null; // Reference to character model
 
     function resize() {
       width  = host.clientWidth  || window.innerWidth;
@@ -172,6 +174,11 @@ export default function GarageCanvas({
       camera.setViewOffset(width, height, -state.ox * width, -state.oy * height, width, height);
       camera.updateProjectionMatrix();
 
+      // Animate character if present
+      if (characterGroup) {
+        AlifCharacter.animate(characterGroup, time);
+      }
+
       renderer.render(scene, camera);
     }
 
@@ -203,6 +210,20 @@ export default function GarageCanvas({
         rafId = requestAnimationFrame(frame);
         cb.current.onProgress?.(1);
         cb.current.onReady?.();
+        
+        // Load character after main scene is ready
+        AlifCharacter.load(
+          scene,
+          (group) => {
+            characterGroup = group;
+            // Show character only on home page (index 0)
+            if (pendingIndex === 0) {
+              AlifCharacter.show(group, false); // Show without animation initially
+            }
+          },
+          null,
+          (err) => console.warn("Character load failed:", err)
+        );
       },
       (e) => {
         const total = e.total > 0 ? e.total : EXPECTED_BYTES;
@@ -212,7 +233,19 @@ export default function GarageCanvas({
     );
 
     engineRef.current = {
-      goTo(index, instant) { pendingIndex = index; if (ready) goTo(index, instant); },
+      goTo(index, instant) { 
+        pendingIndex = index; 
+        if (ready) goTo(index, instant); 
+        
+        // Show/hide character based on page
+        if (characterGroup) {
+          if (index === 0) {
+            AlifCharacter.show(characterGroup, !instant);
+          } else {
+            AlifCharacter.hide(characterGroup, !instant);
+          }
+        }
+      },
       setFraming(f) { want.ox = f.ox; want.oy = f.oy; if (!ready) { state.ox = f.ox; state.oy = f.oy; } },
       setReduced(v) { reduced.value = v; },
     };
