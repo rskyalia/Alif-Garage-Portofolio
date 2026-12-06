@@ -29,20 +29,42 @@ export const AlifCharacter = {
       (gltf) => {
         const group = new THREE.Group();
         group.name = "alif-character";
-        group.position.set(2, -3, 1); // Posisi di samping card, mulai dari bawah
+        // Posisi: kanan kamera (x positif), ground level, agak ke depan dari target
+        group.position.set(1.2, -3, 1.5); // Mulai dari bawah (y: -3)
         group.scale.set(0.8, 0.8, 0.8);
         group.visible = false; // Hidden by default
         
-        // Setup materials
+        // Setup materials - enhance for better visibility
         gltf.scene.traverse((o) => {
           if (o.isMesh) {
             o.castShadow = true;
             o.receiveShadow = true;
+            // Slightly boost material brightness if it exists
+            if (o.material) {
+              const mat = Array.isArray(o.material) ? o.material : [o.material];
+              mat.forEach(m => {
+                if (m.emissive) {
+                  m.emissiveIntensity = 0.1; // Subtle glow
+                }
+              });
+            }
           }
         });
         
+        // Add a spotlight for the character
+        const spotLight = new THREE.SpotLight(0xffffff, 0.8);
+        spotLight.position.set(1.2, 2.5, 2);
+        spotLight.target = group;
+        spotLight.angle = Math.PI / 6;
+        spotLight.penumbra = 0.3;
+        spotLight.castShadow = true;
+        spotLight.shadow.mapSize.width = 512;
+        spotLight.shadow.mapSize.height = 512;
+        group.userData.spotLight = spotLight;
+        
         group.add(gltf.scene);
         scene.add(group);
+        scene.add(spotLight);
         
         if (onLoad) onLoad(group);
       },
@@ -58,6 +80,7 @@ export const AlifCharacter = {
     if (!group) return;
     
     group.visible = true;
+    const spotLight = group.userData.spotLight;
     
     if (animated) {
       // Pop-up dari bawah dengan bounce
@@ -71,6 +94,9 @@ export const AlifCharacter = {
           y: 0,
           duration: 1.2,
           ease: "back.out(1.4)",
+          onComplete: () => {
+            group.userData.targetY = 0;
+          }
         }
       );
       
@@ -85,9 +111,16 @@ export const AlifCharacter = {
           ease: "back.out(1.4)",
         }
       );
+      
+      // Fade in spotlight
+      if (spotLight) {
+        gsap.fromTo(spotLight, { intensity: 0 }, { intensity: 0.8, duration: 1.2 });
+      }
     } else {
       group.position.y = 0;
       group.scale.set(1, 1, 1);
+      group.userData.targetY = 0;
+      if (spotLight) spotLight.intensity = 0.8;
     }
   },
 
@@ -96,6 +129,8 @@ export const AlifCharacter = {
    */
   hide(group, animated = true) {
     if (!group) return;
+    
+    const spotLight = group.userData.spotLight;
     
     if (animated) {
       gsap.killTweensOf(group.position);
@@ -117,10 +152,16 @@ export const AlifCharacter = {
           group.visible = false;
         },
       });
+      
+      // Fade out spotlight
+      if (spotLight) {
+        gsap.to(spotLight, { intensity: 0, duration: 0.7 });
+      }
     } else {
       group.position.y = -3;
       group.scale.set(0.6, 0.6, 0.6);
       group.visible = false;
+      if (spotLight) spotLight.intensity = 0;
     }
   },
 
@@ -131,10 +172,14 @@ export const AlifCharacter = {
   animate(group, time) {
     if (!group || !group.visible) return;
     
+    // Store target Y position if not exists
+    if (group.userData.targetY === undefined) {
+      group.userData.targetY = group.position.y;
+    }
+    
     // Subtle floating motion
-    const baseY = group.position.y;
     const offset = Math.sin(time * 0.001) * 0.03;
-    group.position.y = baseY + offset;
+    group.position.y = group.userData.targetY + offset;
     
     // Slight rotation
     group.rotation.y = Math.sin(time * 0.0005) * 0.1;
