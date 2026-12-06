@@ -34,17 +34,44 @@ export const AlifCharacter = {
         group.scale.set(0.8, 0.8, 0.8);
         group.visible = false; // Hidden by default
         
-        // Setup materials - enhance for better visibility
+        // Setup materials - fix black rendering issue
         gltf.scene.traverse((o) => {
           if (o.isMesh) {
             o.castShadow = true;
             o.receiveShadow = true;
-            // Slightly boost material brightness if it exists
+            
+            // Fix material rendering
             if (o.material) {
-              const mat = Array.isArray(o.material) ? o.material : [o.material];
-              mat.forEach(m => {
-                if (m.emissive) {
-                  m.emissiveIntensity = 0.1; // Subtle glow
+              const materials = Array.isArray(o.material) ? o.material : [o.material];
+              materials.forEach(m => {
+                // Ensure material is properly configured
+                m.side = THREE.FrontSide;
+                m.needsUpdate = true;
+                
+                // If material is too dark, adjust properties
+                if (m.color) {
+                  // Keep original color but ensure it's not pure black
+                  if (m.color.r === 0 && m.color.g === 0 && m.color.b === 0) {
+                    m.color.setHex(0x808080); // Set to gray if black
+                  }
+                }
+                
+                // Ensure proper lighting response
+                if (m.type === 'MeshStandardMaterial' || m.type === 'MeshPhysicalMaterial') {
+                  m.metalness = m.metalness ?? 0.1;
+                  m.roughness = m.roughness ?? 0.8;
+                }
+                
+                // Add slight emissive for visibility
+                if (m.emissive && m.emissive.r === 0 && m.emissive.g === 0 && m.emissive.b === 0) {
+                  m.emissive.setHex(0x111111);
+                  m.emissiveIntensity = 0.2;
+                }
+                
+                // Ensure textures are using correct color space
+                if (m.map) {
+                  m.map.colorSpace = THREE.SRGBColorSpace;
+                  m.map.needsUpdate = true;
                 }
               });
             }
@@ -52,7 +79,7 @@ export const AlifCharacter = {
         });
         
         // Add a spotlight for the character
-        const spotLight = new THREE.SpotLight(0xffffff, 0.8);
+        const spotLight = new THREE.SpotLight(0xffffff, 1.2); // Increased intensity
         spotLight.position.set(1.2, 2.5, 2);
         spotLight.target = group;
         spotLight.angle = Math.PI / 6;
@@ -62,9 +89,14 @@ export const AlifCharacter = {
         spotLight.shadow.mapSize.height = 512;
         group.userData.spotLight = spotLight;
         
+        // Add ambient light to ensure character is visible
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        group.userData.ambientLight = ambientLight;
+        
         group.add(gltf.scene);
         scene.add(group);
         scene.add(spotLight);
+        scene.add(ambientLight);
         
         if (onLoad) onLoad(group);
       },
@@ -81,6 +113,7 @@ export const AlifCharacter = {
     
     group.visible = true;
     const spotLight = group.userData.spotLight;
+    const ambientLight = group.userData.ambientLight;
     
     if (animated) {
       // Pop-up dari bawah dengan bounce
@@ -112,15 +145,19 @@ export const AlifCharacter = {
         }
       );
       
-      // Fade in spotlight
+      // Fade in lights
       if (spotLight) {
-        gsap.fromTo(spotLight, { intensity: 0 }, { intensity: 0.8, duration: 1.2 });
+        gsap.fromTo(spotLight, { intensity: 0 }, { intensity: 1.2, duration: 1.2 });
+      }
+      if (ambientLight) {
+        gsap.fromTo(ambientLight, { intensity: 0 }, { intensity: 0.5, duration: 1.2 });
       }
     } else {
       group.position.y = 0;
       group.scale.set(1, 1, 1);
       group.userData.targetY = 0;
-      if (spotLight) spotLight.intensity = 0.8;
+      if (spotLight) spotLight.intensity = 1.2;
+      if (ambientLight) ambientLight.intensity = 0.5;
     }
   },
 
@@ -131,6 +168,7 @@ export const AlifCharacter = {
     if (!group) return;
     
     const spotLight = group.userData.spotLight;
+    const ambientLight = group.userData.ambientLight;
     
     if (animated) {
       gsap.killTweensOf(group.position);
@@ -153,15 +191,19 @@ export const AlifCharacter = {
         },
       });
       
-      // Fade out spotlight
+      // Fade out lights
       if (spotLight) {
         gsap.to(spotLight, { intensity: 0, duration: 0.7 });
+      }
+      if (ambientLight) {
+        gsap.to(ambientLight, { intensity: 0, duration: 0.7 });
       }
     } else {
       group.position.y = -3;
       group.scale.set(0.6, 0.6, 0.6);
       group.visible = false;
       if (spotLight) spotLight.intensity = 0;
+      if (ambientLight) ambientLight.intensity = 0;
     }
   },
 
