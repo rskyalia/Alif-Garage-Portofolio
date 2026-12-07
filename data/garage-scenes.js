@@ -54,3 +54,21 @@ export const garageScenes = [
 
 export const CV_PATH = "/curriculumvitae/alif'sresume.pdf";
 export const GARAGE_MODEL_URL = "/models/garage.glb";
+
+/**
+ * Karakter Alif — muncul hanya di scene `appearsOn`, berdiri/duduk di samping kartu.
+ *
+ * url      file model (public/models/character/alif.glb)
+ * height   tinggi total karakter + bangku dalam meter
+ * desktop  { pos: [x, z] di lantai garasi, yaw: putaran (radian; + = menghadap ke kanan layar) }
+ * mobile   layout alternatif untuk layar portrait (kartu menjadi bottom-sheet)
+ *
+ * Tinggi lantai dihitung otomatis; cukup atur x dan z.
+ */
+export const garageCharacter = {
+  url:       "/models/character/jerry-smiths.glb",
+  appearsOn: "home",
+  height:    1.55,
+  desktop:   { pos: [-0.95, 0.35], yaw: -0.2 },
+  mobile:    { pos: [-0.95, 0.35], yaw: -0.2 },
+};
