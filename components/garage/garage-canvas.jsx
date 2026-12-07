@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { gsap } from "@/animations/gsap-config";
-import { GARAGE_MODEL_URL } from "@/data/garage-scenes";
-import { AlifCharacter } from "./alif-character";
+import { GARAGE_MODEL_URL, garageCharacter } from "@/data/garage-scenes";
+import { loadAlifCharacter } from "./alif-character";
 
 /** Ukuran file garage.glb — dipakai bila server tidak mengirim Content-Length. */
 const EXPECTED_BYTES = 3172108;
@@ -88,7 +88,9 @@ export default function GarageCanvas({
     let disposed = false;
     let ready = false;
     let pendingIndex = 0;
-    let characterGroup = null; // Reference to character model
+    let character = null;          // controller karakter Alif (setelah termuat)
+    let garageRoot = null;
+    const characterSceneIndex = Math.max(0, scenes.findIndex((sc) => sc.id === garageCharacter.appearsOn));
 
     function resize() {
       width  = host.clientWidth  || window.innerWidth;
@@ -96,6 +98,7 @@ export default function GarageCanvas({
       aspect = width / height;
       renderer.setSize(width, height, false);
       camera.aspect = aspect;
+      character?.setLayout(aspect < 0.9 ? "mobile" : "desktop");
     }
 
     /* ── Pindah POV: kamera bergerak melengkung (kurva Bezier kuadratik) ── */
@@ -115,17 +118,18 @@ export default function GarageCanvas({
       if (instant || reduced.value) {
         state.pos.copy(toPos); state.target.copy(toTarget); state.fov = toFov;
         tweenT.t = 1;
-        return;
+        return 0;
       }
 
       const ctrl = fromPos.clone().add(toPos).multiplyScalar(0.5).lerp(ROOM_CENTER, 0.45);
       ctrl.y = Math.min(ctrl.y + 0.12, 2.3);
       const dist = fromPos.distanceTo(toPos);
 
+      const duration = THREE.MathUtils.clamp(1.15 + dist * 0.32, 1.5, 2.5);
       tweenT.t = 0;
       gsap.to(tweenT, {
         t: 1,
-        duration: THREE.MathUtils.clamp(1.15 + dist * 0.32, 1.5, 2.5),
+        duration,
         ease: "power3.inOut",
         onUpdate() {
           const t = tweenT.t, u = 1 - t;
@@ -139,6 +143,7 @@ export default function GarageCanvas({
           state.fov = lerp(fromFov, toFov, t) + Math.sin(Math.PI * t) * 3;
         },
       });
+      return duration;
     }
 
     /* ── Render loop ── */
@@ -174,10 +179,7 @@ export default function GarageCanvas({
       camera.setViewOffset(width, height, -state.ox * width, -state.oy * height, width, height);
       camera.updateProjectionMatrix();
 
-      // Animate character if present
-      if (characterGroup) {
-        AlifCharacter.animate(characterGroup, time);
-      }
+      character?.update(time, dt, camera, pointer, reduced.value);
 
       renderer.render(scene, camera);
     }
@@ -191,6 +193,17 @@ export default function GarageCanvas({
     ro.observe(host);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     resize();
+
+    /* tinggi lantai di titik (x,z): raycast ke bawah, hanya terhadap mesh "Floor"
+       (agar balok atap & furnitur tidak ikut terhitung) */
+    const ray = new THREE.Raycaster();
+    const down = new THREE.Vector3(0, -1, 0);
+    function groundAt(x, z) {
+      if (!garageRoot) return 0;
+      ray.set(new THREE.Vector3(x, 3, z), down);
+      const hit = ray.intersectObject(garageRoot, true).find((h) => /floor/i.test(h.object.name));
+      return hit ? hit.point.y : 0;
+    }
 
     /* ── Muat model ── */
     const loader = new GLTFLoader();
@@ -210,38 +223,20 @@ export default function GarageCanvas({
         rafId = requestAnimationFrame(frame);
         cb.current.onProgress?.(1);
         cb.current.onReady?.();
-        
-        // Load character after main scene is ready
-        console.log('[Character] Starting to load character from /models/character/alif.glb');
-        AlifCharacter.load(
-          scene,
-          (group) => {
-            console.log('[Character] Character loaded successfully!', group);
-            characterGroup = group;
-            // Show character only on home page (index 0)
-            if (pendingIndex === 0) {
-              console.log('[Character] Showing character on home page');
-              AlifCharacter.show(group, false); // Show without animation initially
+
+        /* karakter dimuat di belakang layar — tidak menahan loading utama */
+        garageRoot = gltf.scene;
+        loadAlifCharacter(garageCharacter, scene, groundAt)
+          .then((c) => {
+            if (disposed) { c.dispose(); return; }
+            character = c;
+            character.setLayout(aspect < 0.9 ? "mobile" : "desktop");
+            if (pendingIndex === characterSceneIndex) {
+              /* kunjungan pertama: tunggu pintu garasi terbuka, lalu naik */
+              character.show({ animated: !reduced.value, delay: 1.2 });
             }
-          },
-          (progress) => {
-            console.log('[Character] Loading progress:', progress);
-          },
-          (err) => {
-            console.error('[Character] Failed to load:', err);
-            // Create fallback cube if model fails to load
-            const geometry = new THREE.BoxGeometry(0.5, 1, 0.5);
-            const material = new THREE.MeshStandardMaterial({ color: 0xff6600 });
-            const cube = new THREE.Mesh(geometry, material);
-            const group = new THREE.Group();
-            group.name = "alif-character-fallback";
-            group.position.set(1.2, 0, 1.5);
-            group.add(cube);
-            scene.add(group);
-            characterGroup = group;
-            console.log('[Character] Fallback cube created');
-          }
-        );
+          })
+          .catch((err) => console.warn("[AlifCharacter] gagal dimuat:", err));
       },
       (e) => {
         const total = e.total > 0 ? e.total : EXPECTED_BYTES;
@@ -251,17 +246,17 @@ export default function GarageCanvas({
     );
 
     engineRef.current = {
-      goTo(index, instant) { 
-        pendingIndex = index; 
-        if (ready) goTo(index, instant); 
-        
-        // Show/hide character based on page
-        if (characterGroup) {
-          if (index === 0) {
-            AlifCharacter.show(characterGroup, !instant);
-          } else {
-            AlifCharacter.hide(characterGroup, !instant);
-          }
+      goTo(index, instant) {
+        pendingIndex = index;
+        if (!ready) return;
+        const duration = goTo(index, instant) ?? 0;
+
+        /* karakter: naik saat kamera hampir tiba di Home, turun begitu pergi */
+        if (!character) return;
+        if (index === characterSceneIndex) {
+          character.show({ animated: !(instant || reduced.value), delay: duration * 0.55 });
+        } else {
+          character.hide({ animated: !(instant || reduced.value) });
         }
       },
       setFraming(f) { want.ox = f.ox; want.oy = f.oy; if (!ready) { state.ox = f.ox; state.oy = f.oy; } },
@@ -272,6 +267,7 @@ export default function GarageCanvas({
       disposed = true;
       cancelAnimationFrame(rafId);
       gsap.killTweensOf(tweenT);
+      character?.dispose();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       scene.traverse((o) => {
